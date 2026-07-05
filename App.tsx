@@ -1,26 +1,48 @@
+import IconButton from "@/components/UI/IconButton";
 import { GlobalStyles } from "@/constants/theme";
 import AllExpenses from "@/screens/AllExpenses";
 import ManageExpenses from "@/screens/ManageExpenses";
+import ExpensesContextProvider from "@/store/expenses-context";
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { NavigationContainer } from "@react-navigation/native";
+import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import RecentExpenses from "./src/screens/RecentExpenses";
 
 const Stack = createNativeStackNavigator();
 const BottomTabs = createBottomTabNavigator();
-
+const MyNavigationTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: GlobalStyles.colors.primary700,
+  },
+};
 const ExpensesOverview = () => {
   return (
     <BottomTabs.Navigator
-      screenOptions={{
+      screenOptions={({ route, navigation }) => ({
         headerStyle: { backgroundColor: GlobalStyles.colors.primary500 },
         headerTintColor: "white",
         tabBarStyle: { backgroundColor: GlobalStyles.colors.primary500 },
         tabBarActiveTintColor: GlobalStyles.colors.accent500,
+        sceneContainerStyle: {
+          backgroundColor: GlobalStyles.colors.primary700,
+        },
+        headerRight: ({ tintColor }) => (
+          <IconButton
+            icon="add"
+            size={24}
+            color={tintColor ?? ""}
+            onPress={() => {
+              navigation.navigate("ManageExpenses" as never);
+            }}
+          />
+        ),
+
         // tabBarInactiveTintColor: GlobalStyles.colors.gray500,
-      }}
+      })}
     >
       <BottomTabs.Screen
         name="RecentExpenses"
@@ -29,7 +51,7 @@ const ExpensesOverview = () => {
           title: "Recent Expenses",
           tabBarLabel: "Recent",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="hourglass" color={color} size={size} />
+            <Ionicons name="hourglass" color={color ?? ""} size={size} />
           ),
         }}
       />
@@ -40,7 +62,7 @@ const ExpensesOverview = () => {
           title: "All Expenses",
           tabBarLabel: "All Expenses",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="calendar" color={color} size={size} />
+            <Ionicons name="calendar" color={color ?? ""} size={size} />
           ),
         }}
       />
@@ -52,17 +74,32 @@ export default function App() {
   return (
     <>
       <StatusBar style="light" />
-      <NavigationContainer>
-        <Stack.Navigator>
-          <Stack.Screen
-            name="ExpensesOverview"
-            component={ExpensesOverview}
-            options={{ headerShown: false }}
-          />
+      <ExpensesContextProvider>
+        <NavigationContainer theme={MyNavigationTheme}>
+          <Stack.Navigator
+            screenOptions={{
+              headerStyle: { backgroundColor: GlobalStyles.colors.primary500 },
+              headerTintColor: "white",
+              contentStyle: { backgroundColor: GlobalStyles.colors.primary700 },
+            }}
+          >
+            <Stack.Screen
+              name="ExpensesOverview"
+              component={ExpensesOverview}
+              options={{ headerShown: false }}
+            />
 
-          <Stack.Screen name="ManageExpenses" component={ManageExpenses} />
-        </Stack.Navigator>
-      </NavigationContainer>
+            <Stack.Screen
+              name="ManageExpenses"
+              component={ManageExpenses}
+              options={{
+                title: "Manage Expenses",
+                presentation: "modal",
+              }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ExpensesContextProvider>
     </>
   );
 }

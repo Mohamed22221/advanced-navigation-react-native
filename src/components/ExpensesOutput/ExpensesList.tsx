@@ -1,10 +1,20 @@
-import { FlatList, StyleSheet, Text } from "react-native";
+import { FlatList, ListRenderItemInfo, StyleSheet } from "react-native";
+import ExpenseItem from "./ExpenseItem";
+import { Expense } from "@/types/expense";
 
-function ExpensesList({ expenses }: any) {
+interface ExpensesListProps {
+  expenses: Expense[];
+}
+
+const renderItem = ({ item }: ListRenderItemInfo<Expense>) => {
+  return <ExpenseItem {...item} />;
+};
+
+function ExpensesList({ expenses }: ExpensesListProps) {
   return (
     <FlatList
       data={expenses}
-      renderItem={({ item }) => <Text>{item.description}</Text>}
+      renderItem={renderItem}
       keyExtractor={(item) => item.id}
     />
   );
